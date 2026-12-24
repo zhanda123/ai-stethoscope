@@ -108,6 +108,13 @@ part "Case body" {
   sketch lever_plan on yz(width / 2 + 0.5) { slot_shape = rect(6.4, 2.6, center: [22, 13]) }
   lever_slot = cut(lever_plan, depth: 4)
 
+  // Shelf that the switch body rests on, so it cannot slide down
+  sketch shelf_plan on xy(1.9) { shelf = rect(3.4, 8.8, center: [19.3, 22]) }
+  switch_shelf = extrude(shelf_plan, 9.1)
+  // Two peep holes that let the charger lights be seen
+  sketch led_plan on xz(-57) { leds = circle(d: 2, center: [-4, 10.8]) + circle(d: 2, center: [4, 10.8]) }
+  led_holes = cut(led_plan, depth: 4)
+
   // Printed floor down
   frame print_bed = place(shell_body.bottom, at: [0, 0])
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])

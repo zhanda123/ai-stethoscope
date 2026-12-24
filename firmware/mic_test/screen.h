@@ -8,6 +8,7 @@
 
 #define PIN_SDA 8
 #define PIN_SCL 9
+#define PIN_BAT 1   // делитель 100 кОм + 100 кОм от VIN+ преобразователя
 
 // Пороги в единицах int16. Это отправные значения: подберите их по числам
 // внизу экрана (С - сердце, Ш - внешний шум).
@@ -91,6 +92,26 @@ static void screenFeed(int16_t heart, int16_t room) {
   }
 }
 
+// Примерный заряд LiPo по напряжению. Возвращает -1, если напряжение не похоже
+// на аккумулятор (нет делителя, выключатель OFF, питание только от USB).
+static int batteryPercent() {
+  static float volts = 0;
+  uint32_t mv = 0;
+  for (int i = 0; i < 16; i++) mv += analogReadMilliVolts(PIN_BAT);
+  float v = mv / 16 * 2 / 1000.0f;           // делитель пополам
+  if (v < 2.8f || v > 4.4f) { volts = 0; return -1; }
+  volts = volts == 0 ? v : volts * 0.9f + v * 0.1f;   // сглаживание
+
+  const float u[] = {3.30f, 3.60f, 3.70f, 3.80f, 3.90f, 4.00f, 4.15f};
+  const int   p[] = {0,     10,    25,    50,    65,    80,    100};
+  if (volts <= u[0]) return 0;
+  for (int i = 1; i < 7; i++) {
+    if (volts <= u[i])
+      return p[i - 1] + (p[i] - p[i - 1]) * (volts - u[i - 1]) / (u[i] - u[i - 1]);
+  }
+  return 100;
+}
+
 static void drawScreen(const ScreenData &d) {
   const char *status = "СЛУШАЮ";
   if (d.heart < 1 && d.room < 1) status = "НЕТ МИКРОФОНОВ";
@@ -101,6 +122,13 @@ static void drawScreen(const ScreenData &d) {
   oled.clearBuffer();
   oled.setFont(u8g2_font_6x12_t_cyrillic);
   oled.drawUTF8(0, 10, status);
+
+  int battery = batteryPercent();
+  if (battery >= 0) {
+    char pct[8];
+    snprintf(pct, sizeof(pct), "%d%%", battery);
+    oled.drawUTF8(128 - oled.getUTF8Width(pct), 10, pct);
+  }
 
   // уровень сердца, логарифмическая шкала 10..10000
   int bar = constrain((int)((log10f(d.heart + 1) - 1) / 3 * 128), 0, 128);
@@ -123,11 +151,19 @@ static void drawScreen(const ScreenData &d) {
   char line[32];
   snprintf(line, sizeof(line), "С:%d  Ш:%d", (int)d.heart, (int)d.room);
   oled.drawUTF8(0, 63, line);
+  oled.drawUTF8(128 - oled.getUTF8Width("TYNDA"), 63, "TYNDA");
   oled.sendBuffer();
 }
 
 static void screenTask(void *) {
   static ScreenData copy;
+
+  oled.clearBuffer();                        // заставка при включении
+  oled.setFont(u8g2_font_logisoso24_tr);
+  oled.drawStr((128 - oled.getStrWidth("TYNDA")) / 2, 44, "TYNDA");
+  oled.sendBuffer();
+  vTaskDelay(pdMS_TO_TICKS(1500));
+
   for (;;) {
     portENTER_CRITICAL(&screenLock);
     copy = shared;

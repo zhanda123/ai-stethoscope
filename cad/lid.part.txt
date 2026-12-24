@@ -58,6 +58,27 @@ part "Lid" {
   }
   screen_pegs = extrude(peg_plan, 2.1)
 
+  // Product name TYNDA, engraved so the lid still prints top face down
+  sketch name_plan on plate.top {
+    t0 = stroke([[16.5, 1], [11.5, 1]], width: 1.2)
+    t1 = stroke([[14, 1], [14, 9]], width: 1.2)
+    y0 = stroke([[9.5, 1], [7, 5], [4.5, 1]], width: 1.2)
+    y1 = stroke([[7, 5], [7, 9]], width: 1.2)
+    n0 = stroke([[2.5, 8], [2.5, 1]], width: 1.2)
+    n1 = stroke([[2.1, 1.4], [-2.1, 8.6]], width: 1.2)
+    n2 = stroke([[-2.5, 9], [-2.5, 1]], width: 1.2)
+    d0 = stroke([[-4.5, 9], [-4.5, 1], [-7, 1], [-9.5, 3.5], [-9.5, 6.5], [-7, 9], [-4.5, 9]], width: 1.2)
+    a0 = stroke([[-11.5, 9], [-14, 1], [-16.5, 9]], width: 1.2)
+    a1 = stroke([[-12.6, 6], [-15.4, 6]], width: 1.2)
+  }
+  name_engraving = cut(name_plan, depth: 0.6)
+  // Lips inside the long walls that line the lid up and close the seam
+  sketch lip_plan on xy(27.4) {
+    right_lip = rect(1.2, 94, center: [width / 2 - 2.8, 0])
+    left_lip = rect(1.2, 94, center: [2.8 - width / 2, 0])
+  }
+  lips = extrude(lip_plan, 1.7)
+
   // Printed top face down
   frame print_bed = place(plate.top, at: [8, 0])
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])

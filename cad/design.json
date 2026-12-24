@@ -1,4 +1,1 @@
-{"v":1,"createdOnFiles":{"v":1,"at":"2026-12-24T06:53:49Z"},"title":"ИИ-стетоскоп: корпус v1","units":"metric","couldInjure":true,"risks":["injury"],"suggest":[
- {"title":"Try it","about":"Listen to a heart through the tube"},
- {"title":"Build it","about":"Print the parts and wire the boards"},
- {"title":"Check tube","about":"Estimate how tube length shapes sound"}],"safetyCheck":{"risks":["injury"],"outcome":"done","at":"2026-12-24T06:59:21.043Z"}}
+{"v": 1, "createdOnFiles": {"v": 1, "at": "2026-12-24T06:53:49Z"}, "title": "TYNDA: ИИ-стетоскоп", "units": "metric", "couldInjure": true, "risks": ["injury"], "suggest": [{"title": "Try it", "about": "Listen to a heart through the tube"}, {"title": "Build it", "about": "Print the parts and wire the boards"}, {"title": "Check tube", "about": "Estimate how tube length shapes sound"}], "safetyCheck": {"risks": ["injury"], "outcome": "done", "at": "2026-12-24T06:59:21.043Z"}}

@@ -1,5 +1,5 @@
 partdown 2
-assembly "AI stethoscope v2" {
+assembly "TYNDA stethoscope" {
   use body = part("body.part")
   use lid = part("lid.part")
   use nipple = part("nipple.part")
