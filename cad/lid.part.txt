@@ -15,6 +15,9 @@ part "Lid" {
   plate = extrude(plan, 3)
   // Softer top edge
   rim = chamfer(edges(plate.top, plate.sides), 1.2)
+  // Cap over the nose that holds the nipple lock down
+  sketch cap_plan on xy(29) { cap_shape = rect(18, 3.5, center: [0, -60.75]) }
+  nose_cap = extrude(cap_plan, 3)
   // Tab that closes the top of the ESP32 USB opening
   sketch tab_plan on xy(24.9) { tab = rect(usb_spacing + 10.6, 2, center: [0, 59]) }
   usb_tab = extrude(tab_plan, 4.1)

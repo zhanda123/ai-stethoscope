@@ -1,0 +1,16 @@
+partdown 2
+part "Nipple lock" {
+  material "PETG"
+  color "#d9a441"
+  made by print(walls: 4, infill: 100)
+
+  // Fork that drops from the top into the nipple's groove, so the nipple cannot pull out
+  sketch face on xz(59.2) {
+    outline = rect(10.8, 16.8, center: [0, 20.6]) - (circle(d: 5.75, center: [0, 16]) + polygon([[-2.875, 16], [-2.875, 13.6], [-3.4, 12.2], [3.4, 12.2], [2.875, 13.6], [2.875, 16]])) - rect(4, 2, center: [0, 29])
+  }
+  fork = extrude(face, 1.2)
+
+  // Printed lying flat
+  frame print_bed = place(fork.back, at: [4.5, 25])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
