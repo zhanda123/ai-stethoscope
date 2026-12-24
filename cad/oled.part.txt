@@ -1,0 +1,17 @@
+partdown 2
+part "0.96 inch OLED screen" {
+  material "FR4" (density: 0.00185 g/mm3)
+  color "#10202e"
+  bought
+  designation "0.96 inch I2C OLED, SSD1306, 128 x 64, 27 x 28 mm"
+
+  // rough: common module size, measure yours; pins are on the -Y edge
+  sketch board_plan on xy { outline = rect(27.3, 27.8) - circle(d: 2.2, center: [11.75, 11.9]) - circle(d: 2.2, center: [-11.75, 11.9]) - circle(d: 2.2, center: [11.75, -11.9]) - circle(d: 2.2, center: [-11.75, -11.9]) }
+  board = extrude(board_plan, 1.2, down: true)
+  sketch glass_plan on xy { outline = rect(26.7, 19.3) }
+  glass = extrude(glass_plan, 1.6)
+  sketch back_plan on board.bottom { chips = rect(14, 10) }
+  chips = extrude(back_plan, 1.5)
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

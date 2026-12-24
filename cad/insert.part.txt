@@ -1,0 +1,13 @@
+partdown 2
+part "M2 brass insert" {
+  material "360 brass"
+  color "#c9a14a"
+  bought
+  designation "M2 x 3 heat-set brass insert, about 3.6 mm outside"
+
+  // rough: knurls left out
+  sketch ring_plan on xy { outline = circle(d: 3.5) - circle(d: 1.7) }
+  ring = extrude(ring_plan, 3, down: true)
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

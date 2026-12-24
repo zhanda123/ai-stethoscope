@@ -18,12 +18,12 @@ part "Lid" {
   // Tab that closes the top of the ESP32 USB opening
   sketch tab_plan on xy(24.9) { tab = rect(usb_spacing + 10.6, 2, center: [0, 59]) }
   usb_tab = extrude(tab_plan, 4.1)
-  // Ring that locates the outward microphone
-  sketch ring_plan on xy(27) { ring_shape = circle(d: 17, center: [0, 30]) - circle(d: 14.4, center: [0, 30]) }
-  mic_ring = extrude(ring_plan, 2.1)
+  // Deep ring that locates the outward microphone and holds the silicone
+  sketch ring_plan on xy(26) { ring_shape = circle(d: 17, center: [0, 30]) - circle(d: 14.6, center: [0, 30]) }
+  mic_ring = extrude(ring_plan, 3.1)
   // Gap in the ring for the wires
   sketch gap_plan on xy(29) { gap = rect(6, 4, center: [0, 38]) }
-  wire_gap = cut(gap_plan, depth: 2.1)
+  wire_gap = cut(gap_plan, depth: 3.1)
   // Stop in front of the ESP32 board
   sketch stop_plan on xy(17) { stop = rect(16, 1.3, center: [0, front_end - 0.75]) }
   board_stop = extrude(stop_plan, 12.1)
@@ -38,8 +38,8 @@ part "Lid" {
 
   // Two ribs that hold the battery down through soft foam pads
   sketch hold_plan on xy(10.5) {
-    front_hold = rect(22, 1.6, center: [0, -40])
-    rear_hold = rect(22, 1.6, center: [0, -19])
+    front_hold = rect(22, 1.6, center: [0, -46.5])
+    rear_hold = rect(22, 1.6, center: [0, -12])
   }
   cell_ribs = extrude(hold_plan, 18.6)
   // Four M2 screws with heads sunk below the surface
@@ -47,8 +47,20 @@ part "Lid" {
   // Opening for outside sound
   ear = hole(plate.top, at: [0, 30], d: 2.4, countersink_d: 6)
 
+  // rough: screen window for a common 0.96 inch module, measure yours
+  sketch glass_plan on xy(30.7) { glass = rect(27.2, 19.8, center: [0, -29]) }
+  glass_seat = cut(glass_plan, depth: 1.7)
+  sketch view_plan on plate.top { view = rect(23, 12.6, center: [0, -31], corner: 1) }
+  view_window = cut(view_plan, depth: 1.4)
+  // Pins through the screen board's corner holes, fixed with a dot of hot glue
+  sketch peg_plan on xy(27) {
+    pegs = circle(d: 1.8, center: [11.75, -40.9]) + circle(d: 1.8, center: [-11.75, -40.9]) + circle(d: 1.8, center: [11.75, -17.1]) + circle(d: 1.8, center: [-11.75, -17.1])
+  }
+  screen_pegs = extrude(peg_plan, 2.1)
+
   // Printed top face down
   frame print_bed = place(plate.top, at: [8, 0])
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
-  frame mic_seat = place(origin: [0, 30, 29], z: [0, 0, -1], x: [1, 0, 0])
+  frame screen_seat = place(origin: [0, -29, 29], z: [0, 0, 1], x: [1, 0, 0])
+  frame mic_seat = place(origin: [0, 30, 28.2], z: [0, 0, -1], x: [1, 0, 0])
 }

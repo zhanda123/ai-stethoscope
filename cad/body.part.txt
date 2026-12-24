@@ -9,6 +9,8 @@ part "Case body" {
   param mic_d: length = 14 in 12..16 "Microphone board diameter"
   param usb_z: length = 21.2 in 20..23 "ESP32 USB height"
   param usb_spacing: length = 14 in 8..16 "Distance between the two USB-C"
+  // rough: hole for an M2 insert about 3.6 across and 3 long, check yours
+  param insert_hole: length = 3.2 in 2.8..3.6 "Hole for the brass inserts"
 
   let front_end = 58 - board.esp_l
 
@@ -24,16 +26,16 @@ part "Case body" {
   sketch block_plan on xy(2) { outline = rect(26, 9, center: [0, -54]) }
   mic_block = extrude(block_plan, 25)
   // Pocket for the round microphone board, dropped in from the top
-  sketch mic_slot on xz(55) {
+  sketch mic_slot on xz(55.6) {
     seat = circle(d: mic_d + 0.4, center: [0, 16])
     up = rect(mic_d + 0.4, 13, center: [0, 22.5])
   }
-  mic_pocket = cut(mic_slot, depth: 1.8)
+  mic_pocket = cut(mic_slot, depth: 3.3)
   // Grooves for the sliding clamp behind the board
-  sketch clamp_slot on xz(53.2) { slot_shape = rect(22, 24, center: [0, 17]) }
+  sketch clamp_slot on xz(52.4) { slot_shape = rect(22, 24, center: [0, 17]) }
   clamp_groove = cut(clamp_slot, depth: 1.7)
   // Opening behind the clamp for the wires
-  sketch wire_plan on xz(51.6) { window = rect(17, 21, center: [0, 18.5]) }
+  sketch wire_plan on xz(50.8) { window = rect(17, 21, center: [0, 18.5]) }
   wire_window = cut(wire_plan, depth: 3)
   // Small sealed air chamber in front of the microphone port
   sketch chamber_plan on xz(56.6) { chamber_round = circle(d: 6, center: [0, 16]) }
@@ -49,14 +51,14 @@ part "Case body" {
     front_right_boss = circle(d: 6.8, center: [17.8, -54])
   }
   bosses = extrude(boss_plan, 27)
-  // Pilot holes for M2 self-tapping screws
-  sketch pilot_plan on xy(29) {
-    right_pilot = circle(d: 1.7, center: [17.8, 54])
-    left_pilot = circle(d: 1.7, center: [-17.8, 54])
-    front_right_pilot = circle(d: 1.7, center: [17.8, -54])
-    front_left_pilot = circle(d: 1.7, center: [-17.8, -54])
+  // Holes that the brass inserts are melted into
+  sketch insert_plan on xy(29) {
+    right_insert = circle(d: insert_hole, center: [17.8, 54])
+    left_insert = circle(d: insert_hole, center: [-17.8, 54])
+    front_right_insert = circle(d: insert_hole, center: [17.8, -54])
+    front_left_insert = circle(d: insert_hole, center: [-17.8, -54])
   }
-  pilots = cut(pilot_plan, depth: 9)
+  insert_holes = cut(insert_plan, depth: 5.5)
   // Posts under the USB end of the ESP32 board, clear of its pins
   sketch post_plan on xy(1.9) {
     left_post = rect(4, 4.2, center: [-12, 56.1])
@@ -109,6 +111,6 @@ part "Case body" {
   // Printed floor down
   frame print_bed = place(shell_body.bottom, at: [0, 0])
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
-  frame mic_seat = place(origin: [0, -55, 16], z: [0, 1, 0], x: [1, 0, 0])
+  frame mic_seat = place(origin: [0, -54.8, 16], z: [0, 1, 0], x: [1, 0, 0])
   frame switch_seat = place(origin: [21, 22, 13], z: [0, 0, 1], x: [1, 0, 0])
 }

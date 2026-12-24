@@ -9,6 +9,7 @@
 
 #include <math.h>
 #include "driver/i2s_std.h"
+#include "screen.h"   // OLED: SDA -> GPIO8, SCL -> GPIO9
 
 #define PIN_SCK GPIO_NUM_4
 #define PIN_WS  GPIO_NUM_5
@@ -80,6 +81,7 @@ void setup() {
   Serial.setTxBufferSize(4096);
   Serial.begin(BAUD);
   makeFilter();
+  screenBegin();
   startI2S();
 }
 
@@ -99,6 +101,7 @@ void loop() {
 
     if (i % DECIM != DECIM - 1) continue;
 
+    int16_t out[2];
     for (int ch = 0; ch < 2; ch++) {
       float acc = 0;
       int k = histPos;               // самый старый отсчёт
@@ -109,7 +112,9 @@ void loop() {
       int16_t s = clip16(acc);
       *p++ = s & 0xFF;
       *p++ = (s >> 8) & 0xFF;
+      out[ch] = s;
     }
+    screenFeed(out[0], out[1]);
     count++;
   }
 

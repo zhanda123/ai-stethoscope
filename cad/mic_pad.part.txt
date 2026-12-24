@@ -1,0 +1,15 @@
+partdown 2
+part "Rear foam strips" {
+  material "Foam" (density: 4e-5 g/mm3)
+  color "#e0a93a"
+  bought
+  designation "Soft foam strips 5.5 x 2.5 x 1.5 mm, two"
+
+  param side: count = 0 in 0..1
+
+  // Drawn pressed from 1.5 mm to 1 mm between the board and the clamp
+  sketch strip_plan on xy(1.5) { outline = rect(5.5, 2.4, center: [0, [-5.35, 5.35][side]]) }
+  strip = extrude(strip_plan, 1)
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

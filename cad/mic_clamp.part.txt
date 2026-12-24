@@ -5,12 +5,12 @@ part "Microphone clamp" {
   made by print(walls: 3, infill: 40)
 
   // Flat plate that slides down behind the heart microphone
-  sketch face on xz(51.55) { outline = rect(21.5, 23.8, center: [0, 17.1]) }
+  sketch face on xz(50.75) { outline = rect(21.5, 23.8, center: [0, 17.1]) }
   clamp = extrude(face, 1.55)
   // Window for the microphone can, pins and wires
-  sketch window_plan on xz(51.55) {
+  sketch window_plan on xz(50.75) {
     mid = rect(10, 10, center: [0, 16])
-    up = rect(6, 10, center: [0, 25])
+    up = rect(4, 10, center: [0, 25])
   }
   window = cut(window_plan)
 

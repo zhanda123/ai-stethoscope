@@ -1,5 +1,5 @@
 partdown 2
-assembly "AI stethoscope v1" {
+assembly "AI stethoscope v2" {
   use body = part("body.part")
   use lid = part("lid.part")
   use nipple = part("nipple.part")
@@ -13,6 +13,17 @@ assembly "AI stethoscope v1" {
   use power_switch = part("switch.part")
   use foam = part("foam.part", copies: 2)
   use screws = part("screw.part", copies: 4)
+  use inserts = part("insert.part", copies: 4)
+  use screen = part("oled.part")
+  use heart_gasket = part("gasket.part")
+  use room_gasket = part("gasket.part")
+  use pad_a = part("mic_pad.part", side: 0)
+  use pad_b = part("mic_pad.part", side: 1)
+
+  frame insert_seat_right = place(origin: [17.8, 54, 29], z: [0, 0, 1], x: [1, 0, 0])
+  frame insert_seat_left = place(origin: [-17.8, 54, 29], z: [0, 0, 1], x: [1, 0, 0])
+  frame insert_seat_front_right = place(origin: [17.8, -54, 29], z: [0, 0, 1], x: [1, 0, 0])
+  frame insert_seat_front_left = place(origin: [-17.8, -54, 29], z: [0, 0, 1], x: [1, 0, 0])
 
   frame screw_seat_right = place(origin: [17.8, 54, 30.2], z: [0, 0, 1], x: [1, 0, 0])
   frame screw_seat_left = place(origin: [-17.8, 54, 30.2], z: [0, 0, 1], x: [1, 0, 0])
@@ -20,8 +31,8 @@ assembly "AI stethoscope v1" {
   frame screw_seat_front_right = place(origin: [17.8, -54, 30.2], z: [0, 0, 1], x: [1, 0, 0])
   frame screw_seat_front_left = place(origin: [-17.8, -54, 30.2], z: [0, 0, 1], x: [1, 0, 0])
 
-  frame foam_seat_front = place(origin: [0, -40, 0], z: [0, 0, 1], x: [1, 0, 0])
-  frame foam_seat_rear = place(origin: [0, -19, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame foam_seat_front = place(origin: [0, -46.5, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame foam_seat_rear = place(origin: [0, -12, 0], z: [0, 0, 1], x: [1, 0, 0])
 
   joint lid_on = fixed(body.o, lid.o, same_way: true)
   joint nipple_in = fixed(body.o, nipple.o, same_way: true)
@@ -40,10 +51,24 @@ assembly "AI stethoscope v1" {
   joint screw_front_right = fixed(screw_seat_front_right, screws[2].o, same_way: true)
   joint screw_front_left = fixed(screw_seat_front_left, screws[3].o, same_way: true)
 
-  fit front_right_thread = threaded(screws[2], body)
-  fit front_left_thread = threaded(screws[3], body)
-  fit right_thread = threaded(screws[0], body)
-  fit left_thread = threaded(screws[1], body)
+  joint screen_in = fixed(lid.screen_seat, screen.o, same_way: true)
+  joint heart_seal = fixed(body.mic_seat, heart_gasket.o, same_way: true)
+  joint room_seal = fixed(lid.mic_seat, room_gasket.o, same_way: true)
+  joint pad_a_in = fixed(body.mic_seat, pad_a.o, same_way: true)
+  joint pad_b_in = fixed(body.mic_seat, pad_b.o, same_way: true)
+  joint insert_right = fixed(insert_seat_right, inserts[0].o, same_way: true)
+  joint insert_left = fixed(insert_seat_left, inserts[1].o, same_way: true)
+  joint insert_front_right = fixed(insert_seat_front_right, inserts[2].o, same_way: true)
+  joint insert_front_left = fixed(insert_seat_front_left, inserts[3].o, same_way: true)
+
+  fit right_insert_melt = pressed(inserts[0], body, by: 0.2)
+  fit left_insert_melt = pressed(inserts[1], body, by: 0.2)
+  fit front_right_insert_melt = pressed(inserts[2], body, by: 0.2)
+  fit front_left_insert_melt = pressed(inserts[3], body, by: 0.2)
+  fit right_thread = threaded(screws[0], inserts[0])
+  fit left_thread = threaded(screws[1], inserts[1])
+  fit front_right_thread = threaded(screws[2], inserts[2])
+  fit front_left_thread = threaded(screws[3], inserts[3])
 
   check no_collisions()
 }
