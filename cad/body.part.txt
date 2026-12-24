@@ -1,0 +1,114 @@
+partdown 2
+part "Case body" {
+  material "PETG"
+  color "#e9e5dc"
+  made by print(walls: 3, infill: 25)
+
+  use board = part("esp32.part")
+  param width: length = 46 in 46..54 "Width"
+  param mic_d: length = 14 in 12..16 "Microphone board diameter"
+  param usb_z: length = 21.2 in 20..23 "ESP32 USB height"
+  param usb_spacing: length = 14 in 8..16 "Distance between the two USB-C"
+
+  let front_end = 58 - board.esp_l
+
+  // Rounded outer shell of the handheld pod
+  sketch plan on xy { outline = rect(width, 120, corner: 8) }
+  shell_body = extrude(plan, 29)
+  // Softer bottom edge for the hand
+  foot = chamfer(edges(shell_body.bottom, shell_body.sides), 1.2)
+  // Room for the electronics, 2 mm walls and floor
+  sketch room_plan on shell_body.top { outline = rect(width - 4, 116, corner: 6) }
+  room = cut(room_plan, depth: 27)
+  // Solid front block that holds the heart microphone
+  sketch block_plan on xy(2) { outline = rect(26, 9, center: [0, -54]) }
+  mic_block = extrude(block_plan, 25)
+  // Pocket for the round microphone board, dropped in from the top
+  sketch mic_slot on xz(55) {
+    seat = circle(d: mic_d + 0.4, center: [0, 16])
+    up = rect(mic_d + 0.4, 13, center: [0, 22.5])
+  }
+  mic_pocket = cut(mic_slot, depth: 1.8)
+  // Grooves for the sliding clamp behind the board
+  sketch clamp_slot on xz(53.2) { slot_shape = rect(22, 24, center: [0, 17]) }
+  clamp_groove = cut(clamp_slot, depth: 1.7)
+  // Opening behind the clamp for the wires
+  sketch wire_plan on xz(51.6) { window = rect(17, 21, center: [0, 18.5]) }
+  wire_window = cut(wire_plan, depth: 3)
+  // Small sealed air chamber in front of the microphone port
+  sketch chamber_plan on xz(56.6) { chamber_round = circle(d: 6, center: [0, 16]) }
+  chamber = cut(chamber_plan, depth: 1.7)
+  // Socket that the tube nipple is glued into
+  socket = hole(shell_body.front, at: [0, 16], d: 8.2, depth: 3.5)
+
+  // Screw posts for the lid at all four corners
+  sketch boss_plan on xy(2) {
+    left_boss = circle(d: 6.8, center: [-17.8, 54])
+    right_boss = circle(d: 6.8, center: [17.8, 54])
+    front_left_boss = circle(d: 6.8, center: [-17.8, -54])
+    front_right_boss = circle(d: 6.8, center: [17.8, -54])
+  }
+  bosses = extrude(boss_plan, 27)
+  // Pilot holes for M2 self-tapping screws
+  sketch pilot_plan on xy(29) {
+    right_pilot = circle(d: 1.7, center: [17.8, 54])
+    left_pilot = circle(d: 1.7, center: [-17.8, 54])
+    front_right_pilot = circle(d: 1.7, center: [17.8, -54])
+    front_left_pilot = circle(d: 1.7, center: [-17.8, -54])
+  }
+  pilots = cut(pilot_plan, depth: 9)
+  // Posts under the USB end of the ESP32 board, clear of its pins
+  sketch post_plan on xy(1.9) {
+    left_post = rect(4, 4.2, center: [-12, 56.1])
+    right_post = rect(4, 4.2, center: [12, 56.1])
+  }
+  posts = extrude(post_plan, 16.1)
+  // Side ledges under the antenna end of the board, sloped to print without support
+  sketch ledge_plan on xz(-(front_end + 4)) {
+    right_ledge = polygon([[12.5, 17], [12.5, 18], [14.3, 18], [14.3, 20], [21.2, 20], [21.2, 8.3]])
+    left_ledge = polygon([[-12.5, 17], [-12.5, 18], [-14.3, 18], [-14.3, 20], [-21.2, 20], [-21.2, 8.3]])
+  }
+  ledges = extrude(ledge_plan, 4)
+  // Low ribs that locate the charger board and the battery
+  sketch guide_plan on xy(1.9) {
+    tp_right = rect(1.2, 14, center: [9.5, 45])
+    tp_left = rect(1.2, 14, center: [-9.5, 45])
+    tp_stop = rect(12, 1, center: [0, 30.2])
+    boost_right = rect(1.2, 14, center: [9.5, 11])
+    boost_left = rect(1.2, 14, center: [-9.5, 11])
+    cell_right = rect(5.9, 2, center: [18.25, -30])
+    cell_left = rect(5.9, 2, center: [-18.25, -30])
+  }
+  guides = extrude(guide_plan, 2.1)
+  // Wall behind the battery, a little higher than the cell so it cannot ride over
+  sketch cell_wall_plan on xy(1.9) { wall = rect(20, 1, center: [0, -8.7]) }
+  cell_stop = extrude(cell_wall_plan, 7.1)
+  // Ribs that hold the power switch behind its slot
+  sketch rib_plan on xy(1.9) {
+    front_rib = rect(3.4, 1, center: [19.5, 17.1])
+    rear_rib = rect(3.4, 1, center: [19.5, 26.9])
+  }
+  switch_ribs = extrude(rib_plan, 13.1)
+
+  // Opening for the charger USB
+  sketch charge_plan on xz(-57) { port = rect(10, 4.6, center: [0, 5.3], corner: 1.5) }
+  charge_port = cut(charge_plan, depth: 4)
+  // Outside recess so the charging plug reaches its socket
+  sketch plug_plan on xz(-59) { pocket = rect(13, 7.5, center: [0, 5.3], corner: 2) }
+  plug_recess = cut(plug_plan, depth: 2)
+  // One wide opening for both ESP32 USB-C sockets
+  sketch usb_plan on xz(-57) { port = rect(usb_spacing + 11, 7.4, center: [0, usb_z], corner: 2.5) }
+  usb_port = cut(usb_plan, depth: 4)
+  // Open the port upward so the board drops straight in
+  sketch drop_plan on xz(-57) { slot_up = rect(usb_spacing + 11, 30 - usb_z, center: [0, (usb_z + 30) / 2]) }
+  usb_drop = cut(drop_plan, depth: 4)
+  // Slot for the switch lever
+  sketch lever_plan on yz(width / 2 + 0.5) { slot_shape = rect(6.4, 2.6, center: [22, 13]) }
+  lever_slot = cut(lever_plan, depth: 4)
+
+  // Printed floor down
+  frame print_bed = place(shell_body.bottom, at: [0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame mic_seat = place(origin: [0, -55, 16], z: [0, 1, 0], x: [1, 0, 0])
+  frame switch_seat = place(origin: [21, 22, 13], z: [0, 0, 1], x: [1, 0, 0])
+}

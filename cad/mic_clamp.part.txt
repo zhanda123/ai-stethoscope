@@ -1,0 +1,20 @@
+partdown 2
+part "Microphone clamp" {
+  material "PETG"
+  color "#d9a441"
+  made by print(walls: 3, infill: 40)
+
+  // Flat plate that slides down behind the heart microphone
+  sketch face on xz(51.55) { outline = rect(21.5, 23.8, center: [0, 17.1]) }
+  clamp = extrude(face, 1.55)
+  // Window for the microphone can, pins and wires
+  sketch window_plan on xz(51.55) {
+    mid = rect(10, 10, center: [0, 16])
+    up = rect(6, 10, center: [0, 25])
+  }
+  window = cut(window_plan)
+
+  // Printed lying flat
+  frame print_bed = place(clamp.back, at: [8, 8])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,13 @@
+partdown 2
+part "Foam pad" {
+  material "Foam" (density: 4e-5 g/mm3)
+  color "#e0a93a"
+  bought
+  designation "Soft self-adhesive foam strip, 22 x 5 x 3 mm"
+
+  // Drawn pressed from 3 mm to 2.5 mm between a lid rib and the cell
+  sketch pad_plan on xy(8) { outline = rect(22, 5) }
+  pad = extrude(pad_plan, 2.5)
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

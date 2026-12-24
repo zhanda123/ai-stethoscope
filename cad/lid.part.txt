@@ -1,0 +1,54 @@
+partdown 2
+part "Lid" {
+  material "PETG"
+  color "#1f7a80"
+  made by print(walls: 3, infill: 25)
+
+  use board = part("esp32.part")
+  param width: length = 46 in 46..54 "Width"
+  param usb_spacing: length = 14 in 8..16 "Distance between the two USB-C"
+
+  let front_end = 58 - board.esp_l
+
+  // Flat top that matches the body outline
+  sketch plan on xy(29) { outline = rect(width, 120, corner: 8) }
+  plate = extrude(plan, 3)
+  // Softer top edge
+  rim = chamfer(edges(plate.top, plate.sides), 1.2)
+  // Tab that closes the top of the ESP32 USB opening
+  sketch tab_plan on xy(24.9) { tab = rect(usb_spacing + 10.6, 2, center: [0, 59]) }
+  usb_tab = extrude(tab_plan, 4.1)
+  // Ring that locates the outward microphone
+  sketch ring_plan on xy(27) { ring_shape = circle(d: 17, center: [0, 30]) - circle(d: 14.4, center: [0, 30]) }
+  mic_ring = extrude(ring_plan, 2.1)
+  // Gap in the ring for the wires
+  sketch gap_plan on xy(29) { gap = rect(6, 4, center: [0, 38]) }
+  wire_gap = cut(gap_plan, depth: 2.1)
+  // Stop in front of the ESP32 board
+  sketch stop_plan on xy(17) { stop = rect(16, 1.3, center: [0, front_end - 0.75]) }
+  board_stop = extrude(stop_plan, 12.1)
+  // Ribs that press the four corners of the ESP32 down
+  sketch press_plan on xy(19.8) {
+    front_right = rect(2.8, 3.4, center: [12.4, front_end + 2])
+    front_left = rect(2.8, 3.4, center: [-12.4, front_end + 2])
+    rear_right = rect(1.8, 3, center: [12.9, 55.8])
+    rear_left = rect(1.8, 3, center: [-12.9, 55.8])
+  }
+  press_ribs = extrude(press_plan, 9.3)
+
+  // Two ribs that hold the battery down through soft foam pads
+  sketch hold_plan on xy(10.5) {
+    front_hold = rect(22, 1.6, center: [0, -40])
+    rear_hold = rect(22, 1.6, center: [0, -19])
+  }
+  cell_ribs = extrude(hold_plan, 18.6)
+  // Four M2 screws with heads sunk below the surface
+  screw_holes = hole(plate.top, at: [[17.8, 54], [-17.8, 54], [17.8, -54], [-17.8, -54]], d: 2.4, counterbore_d: 4.4, counterbore_depth: 1.8)
+  // Opening for outside sound
+  ear = hole(plate.top, at: [0, 30], d: 2.4, countersink_d: 6)
+
+  // Printed top face down
+  frame print_bed = place(plate.top, at: [8, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame mic_seat = place(origin: [0, 30, 29], z: [0, 0, -1], x: [1, 0, 0])
+}

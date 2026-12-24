@@ -1,0 +1,19 @@
+partdown 2
+part "INMP441 microphone" {
+  material "FR4" (density: 0.00185 g/mm3)
+  color "#6b3fa0"
+  bought
+  designation "INMP441 round module"
+
+  param d: length = 14 in 12..16 "Board diameter"
+
+  // Board, port face at the bottom
+  sketch disc on xy { outline = circle(d: d) }
+  pcb = extrude(disc, 1.5)
+  // Microphone can on the back
+  sketch can_plan on pcb.top { outline = rect(4.7, 3.8) }
+  can = extrude(can_plan, 1)
+  port = hole(pcb.bottom, at: [0, 0], d: 1, depth: 1.5)
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

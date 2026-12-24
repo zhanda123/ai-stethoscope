@@ -1,0 +1,14 @@
+partdown 2
+part "TP4056 charger" {
+  material "FR4" (density: 0.00185 g/mm3)
+  color "#2456a8"
+  bought
+  designation "TP4056 charger board with protection, 26 x 17 mm"
+
+  sketch board_plan on xy(2) { outline = rect(17, 26.4, center: [0, 44.1]) }
+  board = extrude(board_plan, 1.4)
+  sketch usb_plan on board.top { outline = rect(8, 6, center: [0, 54.9]) }
+  usb = extrude(usb_plan, 3.2)
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

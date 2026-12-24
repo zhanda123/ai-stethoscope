@@ -1,0 +1,14 @@
+partdown 2
+part "5 V boost converter" {
+  material "FR4" (density: 0.00185 g/mm3)
+  color "#1d5fb4"
+  bought
+  designation "MT3608 step-up module set to 5.3 V, 36 x 17 mm"
+
+  sketch board_plan on xy(2) { outline = rect(17, 36, center: [0, 11]) }
+  board = extrude(board_plan, 1.6)
+  sketch coil_plan on board.top { outline = rect(10, 14, center: [0, 12]) }
+  coil = extrude(coil_plan, 4.6)
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

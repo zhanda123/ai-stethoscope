@@ -1,0 +1,14 @@
+partdown 2
+part "M2 x 8 screw" {
+  material "1018 steel"
+  color "#8a8f98"
+  bought
+  designation "M2 x 8 self-tapping screw"
+
+  sketch head_plan on xy { outline = circle(d: 4) }
+  head = extrude(head_plan, 1.5)
+  sketch shank_plan on xy { outline = circle(d: 2) }
+  shank = extrude(shank_plan, 8, down: true)
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

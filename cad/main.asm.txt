@@ -1,0 +1,49 @@
+partdown 2
+assembly "AI stethoscope v1" {
+  use body = part("body.part")
+  use lid = part("lid.part")
+  use nipple = part("nipple.part")
+  use clamp = part("mic_clamp.part")
+  use heart_mic = part("mic.part")
+  use room_mic = part("mic.part")
+  use esp32 = part("esp32.part")
+  use battery = part("lipo.part")
+  use charger = part("charger.part")
+  use boost = part("boost.part")
+  use power_switch = part("switch.part")
+  use foam = part("foam.part", copies: 2)
+  use screws = part("screw.part", copies: 4)
+
+  frame screw_seat_right = place(origin: [17.8, 54, 30.2], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_seat_left = place(origin: [-17.8, 54, 30.2], z: [0, 0, 1], x: [1, 0, 0])
+
+  frame screw_seat_front_right = place(origin: [17.8, -54, 30.2], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_seat_front_left = place(origin: [-17.8, -54, 30.2], z: [0, 0, 1], x: [1, 0, 0])
+
+  frame foam_seat_front = place(origin: [0, -40, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame foam_seat_rear = place(origin: [0, -19, 0], z: [0, 0, 1], x: [1, 0, 0])
+
+  joint lid_on = fixed(body.o, lid.o, same_way: true)
+  joint nipple_in = fixed(body.o, nipple.o, same_way: true)
+  joint clamp_in = fixed(body.o, clamp.o, same_way: true)
+  joint heart_in = fixed(body.mic_seat, heart_mic.o, same_way: true)
+  joint room_in = fixed(lid.mic_seat, room_mic.o, same_way: true)
+  joint esp_in = fixed(body.o, esp32.o, same_way: true)
+  joint battery_in = fixed(body.o, battery.o, same_way: true)
+  joint charger_in = fixed(body.o, charger.o, same_way: true)
+  joint boost_in = fixed(body.o, boost.o, same_way: true)
+  joint switch_in = fixed(body.switch_seat, power_switch.o, same_way: true)
+  joint foam_front = fixed(foam_seat_front, foam[0].o, same_way: true)
+  joint foam_rear = fixed(foam_seat_rear, foam[1].o, same_way: true)
+  joint screw_right = fixed(screw_seat_right, screws[0].o, same_way: true)
+  joint screw_left = fixed(screw_seat_left, screws[1].o, same_way: true)
+  joint screw_front_right = fixed(screw_seat_front_right, screws[2].o, same_way: true)
+  joint screw_front_left = fixed(screw_seat_front_left, screws[3].o, same_way: true)
+
+  fit front_right_thread = threaded(screws[2], body)
+  fit front_left_thread = threaded(screws[3], body)
+  fit right_thread = threaded(screws[0], body)
+  fit left_thread = threaded(screws[1], body)
+
+  check no_collisions()
+}
